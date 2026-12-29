@@ -472,7 +472,7 @@ dotnet test --project ClaudeCodeSharpSDK.Tests/ClaudeCodeSharpSDK.Tests.csproj -
 - automation and upstream sync: [docs/Features/release-and-sync-automation.md](docs/Features/release-and-sync-automation.md)
 - ADRs: [docs/ADR](docs/ADR)
 
-Streaming enables native partial messages by default and exposes text deltas through the core SDK and MEAI adapter. Text/tool/text blocks sharing one message ID continue normally; final snapshots do not duplicate streamed text. The CLI release target is `2.1.308`.
+Streaming enables native partial messages by default and exposes text deltas through the core SDK and MEAI adapter. Text/tool/text blocks sharing one message ID continue normally; final snapshots do not duplicate streamed text. The CLI release target is `2.1.358`.
 
 ## Sign in from your application
 
@@ -501,3 +501,9 @@ await login.WaitForCompletionAsync(cancellationToken);
 ```
 
 `CancelAsync` or disposal terminates unfinished sign-in. Cancelling a completion wait leaves native sign-in running. Credentials stay in the selected CLI profile; select a separate profile for each server user and reuse it for agent execution. See [native sign-in](docs/Features/cli-login.md) for retry, cancellation and profile details.
+
+## Native voice dictation
+
+Use `ClaudeClient.GetVoiceLaunchCommand("uk")` to resolve the configured executable and literal arguments for an interactive terminal. The command keeps native slash commands enabled, disables tools and MCP servers, and supplies a session language. It starts without an initial prompt. The terminal owner supplies its working directory, environment, TTY and process lifetime. Do not pipe this command into print mode.
+
+Use [Claude Code voice dictation](https://code.claude.com/docs/en/voice-dictation) with a signed-in Claude account and microphone permission. Hold Space and release to review. Use `GetVoiceLaunchCommand("uk", autoSubmit: true)` for tap mode. Tap Space once to start and again to send at least three words. Shorter prompts wait for Enter. Explicit `ClaudeOptions.Settings` such as trusted prompt hooks are preserved without mutating the caller’s object. Dictation streams microphone audio to Anthropic. Ctrl+G opens the draft in the configured external editor for review or transfer before submission. The print-mode chat adapter rejects audio data before running the CLI.

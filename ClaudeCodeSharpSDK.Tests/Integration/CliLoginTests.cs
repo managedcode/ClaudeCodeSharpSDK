@@ -35,6 +35,18 @@ public class CliLoginTests
     private static readonly TimeSpan LoginTimeout = TimeSpan.FromSeconds(60);
 
     [Test]
+    [Arguments("https://claude.ai/oauth/authorize?opaque-query_123", true)]
+    [Arguments("https://claude.ai/oauth/authorize?code_challenge=example", true)]
+    [Arguments("https://claude.ai/oauth/authorize", false)]
+    [Arguments("https://claude.ai/oauth/authorize?redirect=example", false)]
+    [Arguments("https://example.com/oauth/authorize?opaque-query_123", false)]
+    [Arguments("http://claude.ai/oauth/authorize?opaque-query_123", false)]
+    public async Task RecognizesTheNativeAuthorizationPage(string value, bool expected)
+    {
+        await Assert.That(CliLoginSession.IsAuthorizationUrl(new Uri(value))).IsEqualTo(expected);
+    }
+
+    [Test]
     public async Task BeginLogin_AlreadyCancelled_DoesNotWriteCredentials()
     {
         using var profile = new LoginProfile();

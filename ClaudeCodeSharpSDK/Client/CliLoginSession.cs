@@ -327,10 +327,22 @@ public sealed partial class CliLoginSession : IAsyncDisposable
     {
         var match = LoginUrl().Match(line);
         if (match.Success && Uri.TryCreate(match.Value, UriKind.Absolute, out var url) &&
-            url.Query.Contains(PkceQueryParameter, StringComparison.Ordinal))
+            IsAuthorizationUrl(url))
         {
             _authorizationUrl = url;
         }
+    }
+
+    internal static bool IsAuthorizationUrl(Uri url)
+    {
+        if (!url.IsAbsoluteUri || url.Scheme != HttpsScheme || url.UserInfo.Length != 0)
+        {
+            return false;
+        }
+        // Newer Claude Code versions pass an opaque query to the first-party authorization page.
+        return url.Query.Contains(PkceQueryParameter, StringComparison.Ordinal) ||
+            (url.IsDefaultPort && url.IdnHost == "claude.ai" && url.AbsolutePath == "/oauth/authorize" &&
+             url.Query.Length > 1 && !url.Query.Contains('='));
     }
 
     private void RequestShutdown()

@@ -175,3 +175,9 @@ Native provider failures stop producing response updates, but the adapter contin
 ## Standard MEAI request options
 
 `ChatOptions.Instructions` is included before the supplied messages using the adapter’s existing system-message mapping in both response modes. Existing system and user messages retain their order. Model selection remains supported through `ModelId`. Explicit temperature, nucleus/top-k sampling, maximum output tokens, seed, penalties, stop sequences and non-text response formats are rejected before any native thread/process starts because this adapter does not implement those generation controls. The core typed `OutputSchema` API remains separate; arbitrary MEAI JSON schemas are not silently approximated.
+
+## Native voice dictation
+
+Use `ClaudeClient.GetVoiceLaunchCommand("uk")` to resolve the configured executable and literal arguments for an interactive terminal. The command keeps native slash commands enabled, disables tools and MCP servers, and supplies a session language. It starts without an initial prompt. The terminal owner supplies its working directory, environment, TTY and process lifetime. Do not pipe this command into print mode.
+
+Use [Claude Code voice dictation](https://code.claude.com/docs/en/voice-dictation) with a signed-in Claude account and microphone permission. Hold Space and release to review. Use `GetVoiceLaunchCommand("uk", autoSubmit: true)` for tap mode. Tap Space once to start and again to send at least three words. Shorter prompts wait for Enter. Explicit `ClaudeOptions.Settings` such as trusted prompt hooks are preserved without mutating the caller’s object. Dictation streams microphone audio to Anthropic. Ctrl+G opens the draft in the configured external editor for review or transfer before submission. The print-mode chat adapter rejects audio data before running the CLI.

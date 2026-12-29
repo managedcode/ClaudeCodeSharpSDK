@@ -84,6 +84,35 @@ public sealed class ClaudeClient : IDisposable
             _options.CliMetadataProbeLeaseTimeout);
     }
 
+    /// <summary>Builds a restricted interactive Claude Code command for native microphone dictation.</summary>
+    /// <remarks>Run in a foreground terminal. Hold mode waits for review. In tap mode the CLI
+    /// submits eligible utterances on the second tap. Explicit settings such as hooks are preserved.</remarks>
+    public CliLaunchCommand GetVoiceLaunchCommand(string language, bool autoSubmit = false)
+    {
+        ObjectDisposedException.ThrowIf(State == ClaudeClientState.Disposed, this);
+        ArgumentException.ThrowIfNullOrWhiteSpace(language);
+        if (language.Length > 35 || !char.IsAsciiLetter(language[0]) ||
+            language.Any(static ch => !char.IsAsciiLetterOrDigit(ch) && ch != '-'))
+        {
+            throw new ArgumentException("Expected a language tag such as uk or en-US.", nameof(language));
+        }
+
+        var command = GetCliLaunchCommand();
+        var settings = _options.Settings?.DeepClone().AsObject() ?? new System.Text.Json.Nodes.JsonObject();
+        settings["language"] = language;
+        settings["voice"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["enabled"] = true,
+            ["mode"] = autoSubmit ? "tap" : "hold",
+            ["autoSubmit"] = autoSubmit,
+        };
+        return command with
+        {
+            PrefixArguments = [.. command.PrefixArguments, "--restricted", "--strict-mcp-config",
+                "--tools=", "--permission-mode", "dontAsk", "--settings", settings.ToJsonString()],
+        };
+    }
+
     public CliLaunchCommand GetCliLaunchCommand() => CreateExec().GetCliLaunchCommand();
 
     /// <summary>Installs or updates Claude Code in its SDK-owned isolated root at the exact compatibility target.</summary>

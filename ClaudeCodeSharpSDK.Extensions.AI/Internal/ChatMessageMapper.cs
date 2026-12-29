@@ -35,6 +35,8 @@ internal static class ChatMessageMapper
                         case TextContent textContent when textContent.Text is { } text:
                             userTextParts.Add(text);
                             break;
+                        case DataContent data when data.MediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase):
+                            throw new NotSupportedException("Claude Code print mode does not accept audio. Use GetVoiceLaunchCommand and /voice hold in an interactive terminal.");
                         case DataContent:
                             throw new NotSupportedException(ImageUnsupportedMessage);
                     }
