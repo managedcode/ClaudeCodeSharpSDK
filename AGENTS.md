@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Project: ManagedCode.ClaudeCodeSharpSDK
-Stack: .NET 10, C# 14, TUnit, GitHub Actions, NativeAOT, NuGet, Claude Code CLI integration
+Stack: .NET 10 and 11, C# 15, TUnit, GitHub Actions, NativeAOT, NuGet, Claude Code CLI integration
 
 Follows [MCAF](https://mcaf.managed-code.com/)
 
@@ -125,7 +125,7 @@ If no new rule is detected -> do not update the file.
 - Always invoke runner options after `--` (for example `dotnet test --solution ManagedCode.ClaudeCodeSharpSDK.slnx -c Release -- --treenode-filter "<pattern>"`); if a focused filter runs zero tests, treat it as an invalid filter and correct it before reporting results.
 - Before changing TUnit test-selection logic (tree node filters, properties, UIDs), read official TUnit docs first and validate syntax with a local no-auth run before updating CI/release workflows.
 - In this repository, method-level `treenode-filter` patterns resolve at depth 3 (`/*/*/*/<TestMethodName>`). For CLI smoke subset runs use `dotnet test --project ClaudeCodeSharpSDK.Tests/ClaudeCodeSharpSDK.Tests.csproj -c Release --no-build -- --treenode-filter "/*/*/*/ClaudeCli_Smoke_*"`.
-- For reliable discovery when selecting focused tests, use the built test app directly: `tests/bin/Release/net10.0/ManagedCode.ClaudeCodeSharpSDK.Tests --list-tests` (the `dotnet test ... -- --list-tests` wrapper can report zero tests in this setup).
+- For reliable discovery when selecting focused tests, use the built test app directly: `ClaudeCodeSharpSDK.Tests/bin/Release/net11.0/ManagedCode.ClaudeCodeSharpSDK.Tests --list-tests` (the `dotnet test ... -- --list-tests` wrapper can report zero tests in this setup).
 - Every behavior change must include or update tests.
 - Prefer behavior-level tests over trivial implementation tests.
 - Integration test sandboxes must be created under the repository `tests` tree (for example `tests/.sandbox/*`) for deterministic, inspectable paths; do not use `Path.GetTempPath()` for test sandbox directories.

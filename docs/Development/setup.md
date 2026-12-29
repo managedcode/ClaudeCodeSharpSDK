@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- .NET SDK `10.0.103` (see `global.json`)
+- .NET SDK `11.0.100` or newer in the 11.0 series. Install the .NET 10 runtime as well for cross-target tests.
 - Claude Code CLI available locally (`claude` in PATH) for real runtime usage
 - Git with submodule support
 

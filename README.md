@@ -6,7 +6,7 @@
 [![NuGet](https://img.shields.io/nuget/v/ManagedCode.ClaudeCodeSharpSDK.svg)](https://www.nuget.org/packages/ManagedCode.ClaudeCodeSharpSDK)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-`ManagedCode.ClaudeCodeSharpSDK` is a .NET SDK for driving the Claude Code CLI from C#.
+`ManagedCode.ClaudeCodeSharpSDK` targets .NET 10 and .NET 11 for driving the Claude Code CLI from C#.
 
 It is intentionally CLI-first. The library does not reimplement Anthropic APIs or invent its own transport. It wraps the local `claude` binary, runs Claude Code in print mode, and maps the emitted protocol into typed C# models.
 

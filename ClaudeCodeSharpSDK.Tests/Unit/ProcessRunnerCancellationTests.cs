@@ -369,8 +369,8 @@ public class ProcessRunnerCancellationTests
         if (enumerationTask is not null)
         {
             var cleanupTask = CaptureExceptionAsync(enumerationTask);
-            var completedTask = await Task.WhenAny(cleanupTask, Task.Delay(WindowsFixtureCompletionTimeout));
-            if (!ReferenceEquals(completedTask, cleanupTask))
+            enumerationCompleted = await WaitForCleanupAsync(cleanupTask);
+            if (!enumerationCompleted)
             {
                 try
                 {
@@ -381,17 +381,11 @@ public class ProcessRunnerCancellationTests
                     cleanupFailures.Add(exception);
                 }
 
-                completedTask = await Task.WhenAny(cleanupTask, Task.Delay(WindowsFixtureCompletionTimeout));
-            }
-
-            enumerationCompleted = ReferenceEquals(completedTask, cleanupTask);
-            if (enumerationCompleted)
-            {
-                _ = await cleanupTask;
-            }
-            else
-            {
-                cleanupFailures.Add(new TimeoutException(FixtureCleanupFailedMessage));
+                enumerationCompleted = await WaitForCleanupAsync(cleanupTask);
+                if (!enumerationCompleted)
+                {
+                    cleanupFailures.Add(new TimeoutException(FixtureCleanupFailedMessage));
+                }
             }
         }
 
@@ -488,6 +482,19 @@ public class ProcessRunnerCancellationTests
             {
                 throw new InvalidOperationException(UnexpectedFixtureOutputMessage);
             }
+        }
+    }
+
+    private static async Task<bool> WaitForCleanupAsync(Task cleanupTask)
+    {
+        try
+        {
+            await cleanupTask.WaitAsync(WindowsFixtureCompletionTimeout);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
         }
     }
 

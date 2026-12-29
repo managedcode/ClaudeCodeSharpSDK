@@ -130,14 +130,17 @@ public class ClaudeCliMetadataReaderTests
         process.StandardInput.Close();
 
         var readTask = Task.Run(() => ClaudeCliMetadataReader.ReadStandardStreamsAndWaitForExit(process));
-        var completedTask = await Task.WhenAny(readTask, Task.Delay(ProcessReadTimeout));
-        if (!ReferenceEquals(completedTask, readTask))
+        string standardOutput;
+        string standardError;
+        try
+        {
+            (standardOutput, standardError) = await readTask.WaitAsync(ProcessReadTimeout);
+        }
+        catch (TimeoutException exception) when (!readTask.IsCompleted)
         {
             TryKillProcess(process);
-            throw new TimeoutException(ProcessReadTimedOutMessage);
+            throw new TimeoutException(ProcessReadTimedOutMessage, exception);
         }
-
-        var (standardOutput, standardError) = await readTask;
 
         await Assert.That(process.ExitCode).IsEqualTo(0);
         await Assert.That(standardOutput).Contains(FirstStandardOutputLine);
